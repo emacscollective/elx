@@ -944,9 +944,18 @@ is NAME, and the license that would be returned is FOUND, then
                                (const  :tag "No license"))
                        (string :tag "Substitute"))))
 
-(defcustom elx-license-use-licensee (and (executable-find "licensee") t)
+(defcustom elx-licensee-command "licensee"
+  "The \"licensee\" executable, optionally with arguments."
+  :group 'elx
+  :type '(choice string (repeat string)))
+
+(defcustom elx-license-use-licensee
+  (and (executable-find (or (car-safe elx-licensee-command)
+                            elx-licensee-command))
+       t)
   "Whether `elx-license' used the \"licensee\" executable."
   :group 'elx
+  :set-after '(elx-licensee-command)
   :type 'boolean)
 
 (defun elx-license (&optional file dir package-name)
@@ -1072,8 +1081,13 @@ An effort is made to normalize the returned value."
     (let* ((match
             (with-temp-buffer
               (save-excursion
-                (call-process "licensee" nil '(t nil) nil "detect" "--json"
-                              (or directory-or-file default-directory)))
+                (apply #'call-process
+                       (or (car-safe elx-licensee-command)
+                           elx-licensee-command)
+                       nil '(t nil) nil
+                       (append (cdr-safe elx-licensee-command)
+                               (list "detect" "--json"
+                                     (or directory-or-file default-directory)))))
               (car (compat-call
                     sort
                     (cdr (assq 'matched_files

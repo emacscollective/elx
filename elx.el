@@ -953,7 +953,7 @@ is NAME, and the license that would be returned is FOUND, then
   (and (executable-find (or (car-safe elx-licensee-command)
                             elx-licensee-command))
        t)
-  "Whether `elx-license' used the \"licensee\" executable."
+  "Whether `elx-license' uses the \"licensee\" executable."
   :group 'elx
   :set-after '(elx-licensee-command)
   :type 'boolean)
